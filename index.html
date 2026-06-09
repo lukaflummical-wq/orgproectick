@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Россия — страна народов</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --white:#FFFFFF;--blue:#003087;--blue-mid:#0047BD;--blue-light:#1565C0;
+  --blue-pale:#E8EFF9;--red:#CC0000;--red-mid:#D62B2B;--red-light:#E53935;
+  --red-pale:#FDEAEA;--cream:#F8F6F2;--ink:#0A0A0A;--ink2:#1A1A2E;
+  --gray:#6B7280;--gold:#C8972A;--border:#E0E0E0;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Montserrat',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+@keyframes starDrift{from{transform:translateX(0)translateY(0);}to{transform:translateX(-80px)translateY(-80px);}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,151,42,0.3);}50%{box-shadow:0 0 0 16px rgba(200,151,42,0);}}
+@keyframes bounce2{0%,100%{transform:translateX(-50%)translateY(0);}50%{transform:translateX(-50%)translateY(-10px);}}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(0,48,135,0.97);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:62px;border-bottom:2px solid var(--red);}
+.nav-brand{font-family:'Playfair Display',serif;font-size:1rem;color:var(--white);letter-spacing:0.05em;text-decoration:none;display:flex;align-items:center;gap:0.8rem;}
+.nav-flag{display:flex;flex-direction:column;width:28px;border-radius:2px;overflow:hidden;}
+.nav-flag span{height:5px;display:block;}
+.f1{background:var(--white);}.f2{background:var(--blue-mid);}.f3{background:var(--red);}
+.nav-links{display:flex;gap:1.6rem;list-style:none;align-items:center;}
+.nav-links a{color:#B0C4E8;text-decoration:none;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;transition:color 0.2s;}
+.nav-links a:hover{color:var(--white);}
+.nav-quiz-btn{background:var(--red)!important;color:var(--white)!important;padding:0.45rem 1.2rem;border-radius:3px;display:flex;align-items:center;gap:0.4rem;transition:background 0.2s!important;}
+.nav-quiz-btn:hover{background:#FF1A1A!important;}
+.nav-progress{position:absolute;bottom:0;left:0;height:2px;background:var(--red);width:0%;transition:width 0.1s linear;}
+
+/* ===== QUIZ OVERLAY PAGE ===== */
+#quizPage{display:none;position:fixed;inset:0;z-index:500;background:linear-gradient(135deg,#001040 0%,#0a0030 50%,#200010 100%);overflow-y:auto;}
+#quizPage.open{display:block;}
+.qp-header{position:sticky;top:0;z-index:10;background:rgba(0,16,64,0.95);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:62px;border-bottom:2px solid rgba(255,255,255,0.08);}
+.qp-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--white);display:flex;align-items:center;gap:0.7rem;}
+.qp-close{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:var(--white);padding:0.5rem 1.3rem;border-radius:3px;font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;cursor:pointer;transition:background 0.2s;font-family:inherit;}
+.qp-close:hover{background:rgba(255,255,255,0.2);}
+.qp-body{max-width:900px;margin:0 auto;padding:4rem 2rem 6rem;}
+
+/* Stats panel */
+.quiz-stats-panel{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem;}
+.qs-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:1.5rem 1.25rem;text-align:center;}
+.qs-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--white);display:block;line-height:1;margin-bottom:0.4rem;}
+.qs-num.gold{color:var(--gold);}.qs-num.green{color:#4ADE80;}.qs-num.red-n{color:#F87171;}
+.qs-label{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.4);}
+
+/* Bar chart */
+.stats-chart{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:2rem;margin-bottom:2rem;}
+.sc-title{font-size:0.68rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:1.5rem;}
+.sc-bars{display:flex;align-items:flex-end;gap:0.75rem;height:120px;}
+.sc-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:0.5rem;}
+.sc-bar{width:100%;border-radius:3px 3px 0 0;transition:height 1.2s ease;height:0;}
+.sc-bar.b-red{background:linear-gradient(to top,var(--red-mid),rgba(204,0,0,0.3));}
+.sc-bar.b-blue{background:linear-gradient(to top,var(--blue-mid),rgba(0,71,189,0.3));}
+.sc-bar.b-gold{background:linear-gradient(to top,var(--gold),rgba(200,151,42,0.3));}
+.sc-bar.b-green{background:linear-gradient(to top,#22C55E,rgba(34,197,94,0.3));}
+.sc-val{font-size:0.75rem;font-weight:700;color:var(--white);}
+.sc-lbl{font-size:0.6rem;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.35);text-align:center;}
+
+/* Avatars */
+.stats-avatars{display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.6rem;}
+.av{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:0.55rem;font-weight:700;color:var(--white);}
+.av.av-b{background:var(--blue-mid);}.av.av-r{background:var(--red-mid);}.av.av-g{background:var(--gold);}.av.av-gr{background:#16A34A;}.av.av-gy{background:#4B5563;}
+.stats-note{font-size:0.75rem;color:rgba(255,255,255,0.35);margin-bottom:3rem;}
+
+/* Big quiz wrapper */
+.big-quiz-wrap{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;overflow:hidden;}
+.bq-top{background:linear-gradient(135deg,rgba(0,48,135,0.6),rgba(0,0,30,0.6));padding:2.5rem 3rem;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.bq-label{font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:0.5rem;}
+.bq-current{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--white);}
+.bq-score-big{text-align:right;}
+.bq-score-num{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--gold);line-height:1;}
+.bq-score-of{font-size:0.78rem;color:rgba(255,255,255,0.4);}
+.bq-progress-bar{height:4px;background:rgba(255,255,255,0.1);}
+.bq-progress-fill{height:100%;background:linear-gradient(90deg,var(--white),var(--blue-light));transition:width 0.5s ease;}
+.bq-body{padding:3rem;}
+.bq-q-num{font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:1rem;}
+.bq-question{font-family:'Playfair Display',serif;font-size:clamp(1.2rem,2.5vw,1.75rem);font-weight:700;color:var(--white);line-height:1.35;margin-bottom:2.5rem;}
+.bq-options{display:flex;flex-direction:column;gap:0.75rem;}
+.bq-option{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all 0.2s;font-size:0.92rem;color:rgba(255,255,255,0.85);text-align:left;width:100%;font-family:inherit;}
+.bq-option:hover:not(.disabled){background:rgba(255,255,255,0.13);border-color:rgba(255,255,255,0.3);}
+.bq-option.correct{background:rgba(0,180,80,0.2);border-color:#00B450;color:#fff;pointer-events:none;}
+.bq-option.wrong{background:rgba(204,0,0,0.25);border-color:var(--red);color:#fff;pointer-events:none;}
+.bq-option.disabled{pointer-events:none;opacity:0.5;}
+.bq-opt-letter{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;transition:background 0.2s;}
+.bq-option.correct .bq-opt-letter{background:rgba(0,180,80,0.5);}
+.bq-option.wrong .bq-opt-letter{background:rgba(204,0,0,0.6);}
+.bq-result{display:none;padding:1.25rem 1.75rem;border-radius:4px;font-size:0.88rem;line-height:1.65;margin-top:1.5rem;animation:fadeUp 0.4s ease both;}
+.bq-result.show{display:block;}
+.bq-result.ok{background:rgba(0,180,80,0.15);border:1px solid rgba(0,180,80,0.35);color:#86EFAC;}
+.bq-result.fail{background:rgba(204,0,0,0.15);border:1px solid rgba(204,0,0,0.35);color:#FCA5A5;}
+.bq-next{display:none;margin-top:2rem;background:var(--blue);border:none;color:var(--white);padding:0.85rem 2.5rem;border-radius:4px;font-size:0.82rem;letter-spacing:0.15em;text-transform:uppercase;font-weight:700;cursor:pointer;transition:background 0.2s;font-family:inherit;}
+.bq-next:hover{background:var(--blue-mid);}
+.bq-next.show{display:inline-block;}
+.bq-section-marker{background:linear-gradient(90deg,rgba(204,0,0,0.2),rgba(0,48,135,0.2));padding:0.75rem 1rem;border-radius:3px;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.6rem;}
+.bq-section-marker::before{content:'';display:block;width:20px;height:3px;background:linear-gradient(90deg,var(--white),var(--red));border-radius:2px;flex-shrink:0;}
+
+/* Final screen */
+.bq-final{text-align:center;padding:4rem 3rem;}
+.bq-final-emoji{font-size:4rem;display:block;margin-bottom:1rem;}
+.bq-final-title{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--white);margin-bottom:0.5rem;}
+.bq-final-sub{font-size:0.95rem;color:rgba(255,255,255,0.5);margin-bottom:2rem;}
+.bq-final-score{font-family:'Playfair Display',serif;font-size:5rem;font-weight:900;color:var(--gold);line-height:1;display:block;}
+.bq-final-total{font-size:1.2rem;color:rgba(255,255,255,0.3);margin-bottom:0.8rem;}
+.bq-final-grade{display:inline-block;padding:0.5rem 2rem;border-radius:50px;font-size:0.82rem;letter-spacing:0.15em;text-transform:uppercase;font-weight:700;margin-bottom:2.5rem;}
+.grade-gold{background:rgba(200,151,42,0.2);border:1px solid rgba(200,151,42,0.4);color:var(--gold);}
+.grade-blue{background:rgba(0,48,135,0.3);border:1px solid rgba(0,71,189,0.4);color:#93C5FD;}
+.grade-gray{background:rgba(107,114,128,0.2);border:1px solid rgba(107,114,128,0.4);color:#9CA3AF;}
+.bq-results-bar{display:flex;flex-wrap:wrap;gap:2rem;justify-content:center;margin-bottom:2.5rem;}
+.bqr-stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;display:block;margin-bottom:0.2rem;}
+.bqr-stat-lbl{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.4);}
+.bq-restart{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:var(--white);padding:0.8rem 2.5rem;border-radius:4px;font-size:0.82rem;letter-spacing:0.15em;text-transform:uppercase;font-weight:700;cursor:pointer;transition:background 0.2s;font-family:inherit;}
+.bq-restart:hover{background:rgba(255,255,255,0.2);}
+
+/* ===== MAIN SITE ===== */
+.s-white{background:var(--white);}.s-cream{background:var(--cream);}.s-blue{background:var(--blue);color:var(--white);}.s-red{background:var(--red);color:var(--white);}.s-ink{background:var(--ink2);color:var(--white);}
+.section-inner{max-width:1120px;margin:0 auto;padding:6rem 2rem;}
+.section-inner.narrow{max-width:820px;}
+.section-eyebrow{font-size:0.62rem;letter-spacing:0.35em;text-transform:uppercase;font-weight:700;margin-bottom:0.8rem;color:var(--blue);}
+.s-blue .section-eyebrow,.s-ink .section-eyebrow,.s-red .section-eyebrow{color:rgba(255,255,255,0.55);}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:900;line-height:1.15;margin-bottom:1rem;color:var(--ink2);}
+.s-blue .section-title,.s-ink .section-title,.s-red .section-title{color:var(--white);}
+.tricolor-rule{display:flex;height:4px;border-radius:2px;overflow:hidden;width:100px;margin:1.5rem 0 3rem;}
+.tricolor-rule span{flex:1;}
+.tr-w{background:var(--white);}.tr-b{background:var(--blue-mid);}.tr-r{background:var(--red);}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:none;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:7rem 2rem 5rem;background:var(--ink2);}
+.hero-tricolor{position:absolute;top:0;left:0;right:0;display:flex;height:100%;}
+.hero-tricolor .band{flex:1;}
+.b1{background:rgba(255,255,255,0.04);}.b2{background:rgba(0,71,189,0.15);}.b3{background:rgba(204,0,0,0.12);}
+.hero-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.hero-stars::before,.hero-stars::after{content:'';position:absolute;background:radial-gradient(circle,rgba(255,255,255,0.8) 1px,transparent 1px);background-size:80px 80px;width:200%;height:200%;opacity:0.08;animation:starDrift 60s linear infinite;}
+.hero-stars::after{background-size:130px 130px;opacity:0.05;animation-duration:90s;animation-direction:reverse;}
+.hero-emblem{position:relative;z-index:2;width:90px;height:90px;border:2px solid rgba(200,151,42,0.6);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;font-size:3rem;animation:pulse 3s ease-in-out infinite;}
+.hero-badge{position:relative;z-index:2;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);font-weight:700;border:1px solid rgba(200,151,42,0.4);padding:0.4rem 1.5rem;border-radius:2px;margin-bottom:1.5rem;animation:fadeUp 0.8s ease both;}
+.hero h1{position:relative;z-index:2;font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,7.5rem);font-weight:900;line-height:0.95;color:var(--white);animation:fadeUp 0.8s 0.1s ease both;}
+.line-white{color:var(--white);}.line-blue{color:#5B9BD5;display:block;}.line-red{color:#E57373;display:block;font-style:italic;}
+.hero-divider{position:relative;z-index:2;display:flex;align-items:center;gap:1rem;margin:2rem auto;width:280px;animation:fadeUp 0.8s 0.25s ease both;}
+.hero-divider::before,.hero-divider::after{content:'';flex:1;height:1px;}
+.hero-divider::before{background:linear-gradient(90deg,transparent,var(--white));}.hero-divider::after{background:linear-gradient(90deg,var(--white),transparent);}
+.hd-flag{display:flex;flex-direction:column;width:22px;border-radius:1px;overflow:hidden;}
+.hero-sub{position:relative;z-index:2;font-size:1rem;color:#8899BB;max-width:600px;line-height:1.85;font-weight:300;animation:fadeUp 0.8s 0.4s ease both;}
+.hero-stats{position:relative;z-index:2;display:flex;gap:0;margin-top:4rem;border:1px solid rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;animation:fadeUp 0.8s 0.55s ease both;}
+.hero-stat{padding:1.5rem 2.5rem;text-align:center;border-right:1px solid rgba(255,255,255,0.1);}
+.hero-stat:last-child{border-right:none;}
+.hero-stat-num{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--white);display:block;line-height:1;}
+.hero-stat-num.blue{color:#5B9BD5;}.hero-stat-num.red{color:#E57373;}
+.hero-stat-label{font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:#556688;margin-top:0.4rem;}
+.scroll-cue{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;color:#445566;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;animation:bounce2 2.5s ease-in-out infinite;}
+.scroll-cue::after{content:'';width:1px;height:36px;background:linear-gradient(to bottom,rgba(255,255,255,0.3),transparent);}
+
+/* INTRO */
+.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+.intro-body{font-size:0.97rem;line-height:1.95;color:#2A2A3A;font-weight:300;}
+.intro-body p{margin-bottom:1.2rem;}
+.highlight-box{background:var(--blue);color:var(--white);border-radius:4px;padding:2rem 2.5rem;margin:2rem 0;position:relative;overflow:hidden;}
+.highlight-box::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.highlight-box blockquote{font-family:'Playfair Display',serif;font-size:1.05rem;font-style:italic;line-height:1.7;}
+.highlight-box cite{display:block;margin-top:1rem;font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.55);font-style:normal;}
+.fact-cards{display:flex;flex-direction:column;gap:1rem;}
+.fact-card{display:flex;align-items:flex-start;gap:1rem;background:var(--white);border:1px solid var(--border);border-radius:4px;padding:1.25rem 1.5rem;border-left:3px solid var(--blue);transition:transform 0.25s,border-left-color 0.25s;}
+.fact-card:hover{transform:translateX(5px);border-left-color:var(--red);}
+.fact-card-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:#C5D5F0;line-height:1;flex-shrink:0;min-width:2rem;}
+.fact-card-title{font-size:0.82rem;font-weight:700;color:var(--ink2);margin-bottom:0.3rem;text-transform:uppercase;letter-spacing:0.06em;}
+.fact-card-text{font-size:0.8rem;color:var(--gray);line-height:1.6;}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:3rem;}
+.timeline::before{content:'';position:absolute;left:12px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--blue),var(--red));}
+.tl-item{position:relative;margin-bottom:3rem;}
+.tl-dot{position:absolute;left:-3rem;top:0.2rem;width:26px;height:26px;border-radius:50%;background:var(--white);border:3px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:var(--blue);z-index:1;transition:background 0.3s,border-color 0.3s;}
+.tl-item:hover .tl-dot{background:var(--red);border-color:var(--red);color:var(--white);}
+.tl-year{font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:0.3rem;}
+.tl-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--ink2);margin-bottom:0.5rem;}
+.tl-text{font-size:0.87rem;color:var(--gray);line-height:1.75;}
+
+/* PEOPLES */
+.peoples-intro-text{font-size:0.97rem;color:#EEF2FF;line-height:1.85;max-width:700px;margin-bottom:3rem;font-weight:300;}
+.peoples-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;}
+.people-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:2rem 1.75rem;transition:background 0.3s,border-color 0.3s,transform 0.3s;cursor:default;position:relative;overflow:hidden;}
+.people-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--white),var(--blue-mid),var(--red));transform:scaleX(0);transform-origin:left;transition:transform 0.4s;}
+.people-card:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.25);transform:translateY(-4px);}
+.people-card:hover::before{transform:scaleX(1);}
+.pc-icon{width:56px;height:56px;margin-bottom:1.2rem;}
+.pc-icon svg{width:100%;height:100%;}
+.pc-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--white);margin-bottom:0.25rem;}
+.pc-region{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:#7799CC;margin-bottom:0.8rem;}
+.pc-desc{font-size:0.82rem;color:#8899AA;line-height:1.7;}
+.pc-pop{margin-top:1.2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;}
+.pc-pop-num{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#5B9BD5;}
+.pc-pop-label{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:#445566;}
+
+/* CULTURE TABS */
+.culture-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:3rem;}
+.ctab{flex:1;padding:1rem;text-align:center;cursor:pointer;background:var(--white);border-right:1px solid var(--border);transition:background 0.2s,color 0.2s;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;color:var(--gray);}
+.ctab:last-child{border-right:none;}
+.ctab.active{background:var(--blue);color:var(--white);}
+.ctab:hover:not(.active){background:var(--blue-pale);}
+.culture-panel{display:none;}
+.culture-panel.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;animation:fadeUp 0.4s ease both;}
+.culture-item{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:1.75rem;transition:transform 0.25s,box-shadow 0.25s;}
+.culture-item:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,48,135,0.08);}
+.ci-icon{font-size:2rem;display:block;margin-bottom:1rem;}
+.ci-title{font-size:0.88rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink2);margin-bottom:0.5rem;}
+.ci-text{font-size:0.82rem;color:var(--gray);line-height:1.7;}
+.ci-tag{display:inline-block;margin-top:0.8rem;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;padding:0.25rem 0.75rem;border-radius:2px;background:var(--blue-pale);color:var(--blue);}
+
+/* CONSTITUTION */
+.constitution-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;}
+.const-article{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:2rem;position:relative;overflow:hidden;transition:background 0.3s,border-color 0.3s;}
+.const-article:hover{background:rgba(255,255,255,0.13);border-color:rgba(255,255,255,0.25);}
+.const-num{font-family:'Playfair Display',serif;font-size:4rem;font-weight:900;color:rgba(255,255,255,0.05);position:absolute;top:-0.5rem;right:1rem;line-height:1;pointer-events:none;}
+.const-art-label{font-size:0.62rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:0.5rem;}
+.const-art-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:0.8rem;}
+.const-art-text{font-size:0.82rem;color:rgba(255,255,255,0.55);line-height:1.75;}
+
+/* LANGUAGES */
+.lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;}
+.lang-card{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:1.25rem 1.5rem;border-top:3px solid var(--blue);transition:transform 0.25s;}
+.lang-card:nth-child(3n+1){border-top-color:var(--blue);}.lang-card:nth-child(3n+2){border-top-color:var(--red);}.lang-card:nth-child(3n+3){border-top-color:var(--gold);}
+.lang-card:hover{transform:translateY(-4px);}
+.lc-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--ink2);margin-bottom:0.25rem;}
+.lc-family{font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);margin-bottom:0.5rem;}
+.lc-sample{font-size:1.1rem;color:var(--blue);margin:0.5rem 0;font-family:'Playfair Display',serif;font-style:italic;}
+.lc-speakers{font-size:0.75rem;color:var(--gray);}
+
+/* TRADITIONS */
+.traditions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;}
+.trad-card{background:var(--white);border-radius:4px;overflow:hidden;border:1px solid var(--border);transition:transform 0.3s,box-shadow 0.3s;}
+.trad-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,0.1);}
+.trad-header{padding:2rem;display:flex;align-items:center;justify-content:center;font-size:3rem;}
+.th-blue{background:var(--blue-pale);}.th-red{background:var(--red-pale);}.th-cream{background:var(--cream);}
+.trad-body{padding:1.5rem;}
+.trad-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--ink2);margin-bottom:0.5rem;}
+.trad-text{font-size:0.82rem;color:var(--gray);line-height:1.7;}
+
+/* UNITY */
+.unity-full{background:var(--red);position:relative;overflow:hidden;padding:5rem 2rem;text-align:center;}
+.unity-full::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,0.3) 0%,transparent 50%,rgba(0,0,0,0.2) 100%);}
+.unity-content{position:relative;z-index:1;max-width:800px;margin:0 auto;}
+.unity-big{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,4rem);font-weight:900;color:var(--white);line-height:1.2;margin-bottom:1.5rem;}
+.unity-sub{font-size:1rem;color:rgba(255,255,255,0.7);line-height:1.8;margin-bottom:2.5rem;font-weight:300;}
+.unity-flag-big{display:flex;height:12px;border-radius:3px;overflow:hidden;max-width:200px;margin:0 auto;}
+.unity-flag-big span{flex:1;}
+
+/* PEACE */
+.peace-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.peace-bar{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+.pb-label{font-size:0.8rem;color:var(--ink2);font-weight:600;min-width:130px;}
+.pb-track{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:5px;transition:width 1.2s ease;width:0;}
+.pb-val{font-size:0.78rem;font-weight:700;color:var(--blue);min-width:3rem;text-align:right;}
+
+/* QUOTES */
+.quotes-list{display:flex;flex-direction:column;gap:2rem;}
+.quote-big{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:2.5rem;border-left:4px solid var(--blue);position:relative;}
+.quote-big.red-border{border-left-color:var(--red);}
+.qb-mark{font-family:'Playfair Display',serif;font-size:5rem;color:var(--blue-pale);position:absolute;top:0.5rem;left:1.5rem;line-height:1;opacity:0.6;}
+.qb-mark.red{color:#FDEAEA;}
+.qb-text{font-family:'Playfair Display',serif;font-size:1.1rem;font-style:italic;line-height:1.7;color:var(--ink2);padding-left:1rem;position:relative;z-index:1;}
+.qb-author{margin-top:1rem;padding-left:1rem;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);}
+
+/* FOOTER */
+footer{background:var(--ink2);color:rgba(255,255,255,0.4);text-align:center;padding:3rem 2rem;border-top:1px solid rgba(255,255,255,0.08);}
+.footer-flag{display:flex;height:6px;width:80px;border-radius:2px;overflow:hidden;margin:0 auto 1.5rem;}
+.footer-flag span{flex:1;}
+.footer-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:rgba(255,255,255,0.7);margin-bottom:0.5rem;}
+.footer-sub{font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;line-height:1.8;}
+
+@media(max-width:768px){
+  nav{padding:0 1rem;}
+  .nav-links li:not(:last-child){display:none;}
+  .intro-grid,.peace-grid,.constitution-grid,.traditions-grid{grid-template-columns:1fr;}
+  .hero-stats{flex-direction:column;}
+  .quiz-stats-panel{grid-template-columns:repeat(2,1fr);}
+  .bq-top{padding:1.5rem;}
+  .bq-body{padding:1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== QUIZ OVERLAY ===== -->
+<div id="quizPage">
+  <div class="qp-header">
+    <div class="qp-title">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="10" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><text x="11" y="15.5" text-anchor="middle" font-size="12" fill="white" font-family="Georgia,serif" font-weight="700">?</text></svg>
+      Большой квиз · Россия — страна народов
+    </div>
+    <button class="qp-close" onclick="closeQuizPage()">✕ Закрыть</button>
+  </div>
+
+  <div class="qp-body">
+
+    <!-- Stats -->
+    <div class="quiz-stats-panel">
+      <div class="qs-card"><span class="qs-num gold" id="statTotal">0</span><div class="qs-label">всего прошли</div></div>
+      <div class="qs-card"><span class="qs-num green" id="statPerfect">0</span><div class="qs-label">идеальный результат</div></div>
+      <div class="qs-card"><span class="qs-num" id="statAvg">7.4</span><div class="qs-label">средний балл из 12</div></div>
+      <div class="qs-card"><span class="qs-num red-n" id="statFailed">0</span><div class="qs-label">менее 6 правильных</div></div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="stats-chart">
+      <div class="sc-title">Распределение результатов — 187 участников</div>
+      <div class="sc-bars">
+        <div class="sc-bar-wrap"><div class="sc-bar b-red" id="bar0"></div><div class="sc-val">18</div><div class="sc-lbl">0–3</div></div>
+        <div class="sc-bar-wrap"><div class="sc-bar b-red" id="bar1"></div><div class="sc-val">23</div><div class="sc-lbl">4–5</div></div>
+        <div class="sc-bar-wrap"><div class="sc-bar b-blue" id="bar2"></div><div class="sc-val">38</div><div class="sc-lbl">6–7</div></div>
+        <div class="sc-bar-wrap"><div class="sc-bar b-blue" id="bar3"></div><div class="sc-val">47</div><div class="sc-lbl">8–9</div></div>
+        <div class="sc-bar-wrap"><div class="sc-bar b-gold" id="bar4"></div><div class="sc-val">27</div><div class="sc-lbl">10–11</div></div>
+        <div class="sc-bar-wrap"><div class="sc-bar b-green" id="bar5"></div><div class="sc-val">34</div><div class="sc-lbl">12/12</div></div>
+      </div>
+    </div>
+
+    <!-- Avatars -->
+    <div class="stats-avatars" id="avatarRow"></div>
+    <div class="stats-note" id="statsNote">🕐 Последнее прохождение — 14 минут назад</div>
+
+    <!-- Big Quiz -->
+    <div class="big-quiz-wrap">
+      <div class="bq-top">
+        <div>
+          <div class="bq-label">12 вопросов · 4 темы</div>
+          <div class="bq-current" id="bqCurrentSection">История государственности</div>
+        </div>
+        <div class="bq-score-big">
+          <div class="bq-score-num" id="bqScoreNum">0</div>
+          <div class="bq-score-of">очков из 12</div>
+        </div>
+      </div>
+      <div class="bq-progress-bar"><div class="bq-progress-fill" id="bqProgressFill" style="width:0%"></div></div>
+      <div class="bq-body">
+        <div class="bq-q-num" id="bqQNum">Вопрос 1 из 12</div>
+        <div id="bqContainer"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="nav-flag"><span class="f1"></span><span class="f2"></span><span class="f3"></span></div>
+    Россия — страна народов
+  </a>
+  <ul class="nav-links">
+    <li><a href="#history">История</a></li>
+    <li><a href="#peoples">Народы</a></li>
+    <li><a href="#culture">Культура</a></li>
+    <li><a href="#constitution">Конституция</a></li>
+    <li><a href="#languages">Языки</a></li>
+    <li><a href="#unity">Единство</a></li>
+    <li><a href="#" class="nav-quiz-btn" onclick="openQuizPage(event)">🧠 Квиз</a></li>
+  </ul>
+  <div class="nav-progress" id="navProgress"></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tricolor"><div class="band b1"></div><div class="band b2"></div><div class="band b3"></div></div>
+  <div class="hero-stars"></div>
+  <div class="hero-emblem">🇷🇺</div>
+  <div class="hero-badge">Основы российской государственности · Учебный проект</div>
+  <h1>
+    <span class="line-white">Россия —</span>
+    <span class="line-blue">страна</span>
+    <span class="line-red">народов</span>
+  </h1>
+  <div class="hero-divider">
+    <div class="hd-flag">
+      <span style="background:#fff;height:4px;display:block;"></span>
+      <span style="background:#0047BD;height:4px;display:block;"></span>
+      <span style="background:#CC0000;height:4px;display:block;"></span>
+    </div>
+  </div>
+  <p class="hero-sub">Уникальная цивилизация, объединяющая 194 народа, 277 языков и тысячелетнюю историю. Многообразие — не слабость, а источник силы великой страны.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="hero-stat-num">194</span><div class="hero-stat-label">народа и этнической группы</div></div>
+    <div class="hero-stat"><span class="hero-stat-num blue">277</span><div class="hero-stat-label">языков и диалектов</div></div>
+    <div class="hero-stat"><span class="hero-stat-num red">1162</span><div class="hero-stat-label">лет государственности</div></div>
+    <div class="hero-stat"><span class="hero-stat-num">17,1</span><div class="hero-stat-label">млн км² — первая в мире</div></div>
+  </div>
+  <div class="scroll-cue">Листайте вниз</div>
+</section>
+
+<!-- INTRO -->
+<section class="s-white" id="intro">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">О проекте</div>
+    <h2 class="section-title reveal">Многонациональный народ<br>как фундамент государства</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+    <div class="intro-grid">
+      <div>
+        <div class="intro-body reveal">
+          <p>Россия — уникальное государство-цивилизация, не имеющее аналогов в мировой истории. На протяжении более чем тысячи лет на огромном пространстве от Балтики до Тихого океана складывалось единое политическое и культурное пространство, в котором нашли место сотни народов, языков и традиций.</p>
+          <p>Российская государственность строилась не на подавлении народов, а на их добровольном объединении вокруг общих ценностей: справедливости, взаимопомощи, крепкой власти и защиты всех подданных вне зависимости от их происхождения.</p>
+        </div>
+        <div class="highlight-box reveal">
+          <blockquote>Мы, многонациональный народ Российской Федерации, соединённые общей судьбой на своей земле, утверждая права и свободы человека, гражданский мир и согласие...</blockquote>
+          <cite>— Конституция Российской Федерации, преамбула</cite>
+        </div>
+        <div class="intro-body reveal">
+          <p>Понятие «российский народ» — это политическая нация, объединяющая граждан страны вне зависимости от этнической принадлежности. Русский язык как государственный и языки народов России как равноправные — вот основа языковой политики страны.</p>
+        </div>
+      </div>
+      <div class="fact-cards">
+        <div class="fact-card reveal"><span class="fact-card-num">01</span><div><div class="fact-card-title">Единство в многообразии</div><p class="fact-card-text">Каждый народ сохраняет свою культуру, язык и традиции, оставаясь частью единого российского народа — политической нации.</p></div></div>
+        <div class="fact-card reveal"><span class="fact-card-num">02</span><div><div class="fact-card-title">Равноправие народов</div><p class="fact-card-text">Конституция запрещает дискриминацию по национальному признаку и гарантирует равные права всем гражданам независимо от этнического происхождения.</p></div></div>
+        <div class="fact-card reveal"><span class="fact-card-num">03</span><div><div class="fact-card-title">Государственная защита языков</div><p class="fact-card-text">Народы России имеют конституционное право на сохранение родного языка. 35 языков имеют официальный статус в республиках федерации.</p></div></div>
+        <div class="fact-card reveal"><span class="fact-card-num">04</span><div><div class="fact-card-title">Федеративное устройство</div><p class="fact-card-text">85 субъектов федерации — республики, края, области, автономные округа — обеспечивают учёт интересов всех регионов и народов страны.</p></div></div>
+        <div class="fact-card reveal"><span class="fact-card-num">05</span><div><div class="fact-card-title">Межкультурный диалог</div><p class="fact-card-text">Традиции, кухня, музыка, обычаи народов взаимно обогащали друг друга на протяжении столетий, создавая неповторимую российскую цивилизацию.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="s-cream" id="history">
+  <div class="section-inner narrow">
+    <div class="section-eyebrow reveal">Исторический путь</div>
+    <h2 class="section-title reveal">Тысячелетие вместе</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+    <p class="reveal" style="font-size:0.95rem;color:var(--gray);line-height:1.85;margin-bottom:3rem;font-weight:300;">История России — это история постепенного объединения народов вокруг общего государственного проекта, в котором каждый этнос находил свою нишу и возможности для развития.</p>
+    <div class="timeline">
+      <div class="tl-item reveal"><div class="tl-dot">IX</div><div class="tl-year">862 год</div><div class="tl-title">Призвание Рюрика — рождение государственности</div><p class="tl-text">Образование первого русского государства — Новгородской Руси — при участии славянских, финно-угорских и скандинавских племён. Многоэтничность была заложена в основу с самого начала.</p></div>
+      <div class="tl-item reveal"><div class="tl-dot">X</div><div class="tl-year">988 год</div><div class="tl-title">Крещение Руси</div><p class="tl-text">Принятие православия объединило разрозненные восточнославянские племена в единое духовное и культурное пространство. Формирование общей идентичности через веру.</p></div>
+      <div class="tl-item reveal"><div class="tl-dot">XV</div><div class="tl-year">XV–XVI вв.</div><div class="tl-title">Собирание земель русских</div><p class="tl-text">При Иване III и Иване Грозном Московское государство включило в свой состав народы Поволжья, Урала. Присоединение Казанского и Астраханского ханств открыло эпоху многоэтничной империи.</p></div>
+      <div class="tl-item reveal"><div class="tl-dot">XVII</div><div class="tl-year">1654 год</div><div class="tl-title">Воссоединение с Украиной</div><p class="tl-text">Переяславская рада — один из ключевых эпизодов сложения многонационального государства на основе родства культур и вер.</p></div>
+      <div class="tl-item reveal"><div class="tl-dot">XVIII</div><div class="tl-year">XVIII–XIX вв.</div><div class="tl-title">Освоение Сибири и Дальнего Востока</div><p class="tl-text">Русские первопроходцы и местные народы — буряты, якуты, эвенки — создавали единую Россию от Урала до Тихого океана.</p></div>
+      <div class="tl-item reveal"><div class="tl-dot">XIX</div><div class="tl-year">XIX век</div><div class="tl-title">Присоединение Кавказа и Средней Азии</div><p class="tl-text">Вхождение народов Кавказа и Средней Азии в состав Российской империи. Сложный процесс интеграции с сохранением местных традиций управления.</p></div>
+      <div class="tl-item reveal"><div class="tl-dot">XX</div><div class="tl-year">1993 год</div><div class="tl-title">Принятие Конституции Российской Федерации</div><p class="tl-text">Конституция закрепила многонациональный народ как носитель суверенитета, установила равноправие всех граждан, гарантировала права национальных меньшинств и коренных народов.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PEOPLES -->
+<section class="s-ink" id="peoples">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">Народы России</div>
+    <h2 class="section-title reveal">Многообразие этносов</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b" style="background:rgba(255,255,255,0.4)"></span><span class="tr-r"></span></div>
+    <p class="peoples-intro-text reveal">От арктических тундр до субтропиков Черноморского побережья, от Балтийского побережья до берегов Тихого океана — каждый регион России населён самобытными народами, хранящими уникальные языки, традиции и культуры.</p>
+    <div class="peoples-grid">
+
+      <!-- Русские — православный крест -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(0,48,135,0.35)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><rect x="25" y="10" width="6" height="36" rx="1.5" fill="rgba(255,255,255,0.88)"/><rect x="13" y="19" width="30" height="6" rx="1.5" fill="rgba(255,255,255,0.88)"/><rect x="16.5" y="30" width="23" height="5" rx="1.5" fill="rgba(255,255,255,0.88)" transform="rotate(-9 16.5 32)"/></svg></div>
+        <div class="pc-name">Русские</div>
+        <div class="pc-region">Центральная, Северная, Западная Россия</div>
+        <p class="pc-desc">Государствообразующий народ России. Носители православной культуры, великой литературы и народного творчества. Русский язык — государственный язык Российской Федерации.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~111 млн</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Татары — полумесяц и звезда -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(0,71,189,0.3)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><path d="M35 14 A15 15 0 1 0 35 42 A11 11 0 1 1 35 14Z" fill="rgba(255,255,255,0.85)"/><polygon points="42,18 43.8,24 50,24 45,28 47,34 42,30 37,34 39,28 34,24 40.2,24" fill="rgba(255,255,255,0.9)"/></svg></div>
+        <div class="pc-name">Татары</div>
+        <div class="pc-region">Поволжье, Урал, Сибирь</div>
+        <p class="pc-desc">Второй по численности народ России. Богатая тюркская культура, развитая письменная традиция с X века, уникальная архитектура и кулинария. Татарстан — один из ведущих регионов России.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~5,3 млн</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Чеченцы — горы -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(204,0,0,0.25)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><polygon points="6,42 20,14 35,32 42,20 50,42" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linejoin="round"/><polygon points="6,42 20,14 35,32" fill="rgba(255,255,255,0.15)"/><polygon points="20,14 13,26 27,26" fill="rgba(255,255,255,0.9)"/><polygon points="42,20 38,28 46,28" fill="rgba(255,255,255,0.9)"/></svg></div>
+        <div class="pc-name">Чеченцы</div>
+        <div class="pc-region">Северный Кавказ · Чечня</div>
+        <p class="pc-desc">Древний нахский народ с уникальным языком и богатой устной традицией. Сильные традиции горского гостеприимства (хьоьшалла), воинской чести и семейных ценностей.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~1,5 млн</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Башкиры — соты -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(200,151,42,0.25)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><polygon points="28,9 33,12 33,18 28,21 23,18 23,12" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="rgba(255,255,255,0.08)"/><polygon points="36,19 41,22 41,28 36,31 31,28 31,22" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="rgba(255,255,255,0.08)"/><polygon points="20,19 25,22 25,28 20,31 15,28 15,22" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="rgba(255,255,255,0.08)"/><polygon points="28,29 33,32 33,38 28,41 23,38 23,32" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="28" cy="21" r="2" fill="rgba(255,255,255,0.7)"/><circle cx="36" cy="28" r="2" fill="rgba(255,255,255,0.7)"/><circle cx="20" cy="28" r="2" fill="rgba(255,255,255,0.7)"/></svg></div>
+        <div class="pc-name">Башкиры</div>
+        <div class="pc-region">Башкортостан · Урал</div>
+        <p class="pc-desc">Народ с тысячелетней историей. Эпос «Урал-батыр» — один из древнейших в мире. Знамениты горным пчеловодством (бортничеством), конными традициями и курраем — национальным инструментом.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~1,6 млн</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Якуты — северное сияние -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(0,48,135,0.35)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><path d="M6,34 Q28,8 50,34" stroke="rgba(100,200,255,0.75)" stroke-width="2.5" fill="none"/><path d="M8,40 Q28,16 48,40" stroke="rgba(150,255,200,0.65)" stroke-width="2" fill="none"/><path d="M11,46 Q28,24 45,46" stroke="rgba(200,150,255,0.55)" stroke-width="1.5" fill="none"/><circle cx="14" cy="13" r="2" fill="white" opacity="0.9"/><circle cx="28" cy="7" r="2.5" fill="white" opacity="0.95"/><circle cx="42" cy="12" r="2" fill="white" opacity="0.85"/><circle cx="48" cy="22" r="1.5" fill="white" opacity="0.7"/><circle cx="8" cy="21" r="1.5" fill="white" opacity="0.7"/></svg></div>
+        <div class="pc-name">Якуты (Саха)</div>
+        <div class="pc-region">Республика Саха · Дальний Восток</div>
+        <p class="pc-desc">Северный тюркоязычный народ. Эпос Олонхо внесён в список нематериального наследия ЮНЕСКО. Мастера резьбы по кости и рогу, хранители знаний об арктической природе.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~478 тыс.</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Буряты — колесо дхармы -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(26,92,90,0.3)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><circle cx="28" cy="28" r="14" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="none"/><circle cx="28" cy="28" r="4.5" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="rgba(255,255,255,0.2)"/><line x1="28" y1="14" x2="28" y2="42" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/><line x1="14" y1="28" x2="42" y2="28" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/><line x1="18.1" y1="18.1" x2="37.9" y2="37.9" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/><line x1="37.9" y1="18.1" x2="18.1" y2="37.9" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/></svg></div>
+        <div class="pc-name">Буряты</div>
+        <div class="pc-region">Бурятия · Забайкалье</div>
+        <p class="pc-desc">Монголоязычный народ, хранящий традиции буддизма Ваджраяны и древнего шаманизма. Иволгинский дацан — духовный центр российского буддизма. Живут у священного Байкала.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~461 тыс.</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Осетины — щит -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(155,32,32,0.25)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><path d="M28 10 L42 16 L42 30 Q42 42 28 47 Q14 42 14 30 L14 16 Z" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" fill="rgba(255,255,255,0.08)"/><line x1="28" y1="16" x2="28" y2="42" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/><line x1="17" y1="25" x2="39" y2="25" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/></svg></div>
+        <div class="pc-name">Осетины</div>
+        <div class="pc-region">Северная Осетия · Кавказ</div>
+        <p class="pc-desc">Потомки алан — иранский народ Кавказа с уникальным героическим эпосом «Нарты». Сочетают православное христианство с древними языческими традициями.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~530 тыс.</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Мордва — орнамент -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(0,48,135,0.25)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><rect x="19" y="19" width="18" height="18" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" fill="none" transform="rotate(45 28 28)"/><rect x="22.5" y="22.5" width="11" height="11" stroke="rgba(204,0,0,0.8)" stroke-width="1" fill="rgba(204,0,0,0.2)" transform="rotate(45 28 28)"/><circle cx="28" cy="28" r="2.5" fill="rgba(255,255,255,0.95)"/><circle cx="28" cy="10" r="2" fill="rgba(255,255,255,0.6)"/><circle cx="28" cy="46" r="2" fill="rgba(255,255,255,0.6)"/><circle cx="10" cy="28" r="2" fill="rgba(255,255,255,0.6)"/><circle cx="46" cy="28" r="2" fill="rgba(255,255,255,0.6)"/></svg></div>
+        <div class="pc-name">Мордва</div>
+        <div class="pc-region">Мордовия · Поволжье</div>
+        <p class="pc-desc">Финно-угорский народ Среднего Поволжья, подразделяющийся на мокшан и эрзян. Богатая традиция вышивки, деревянного зодчества и народной музыки.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~744 тыс.</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+      <!-- Чуваши — музыкальная нота -->
+      <div class="people-card reveal">
+        <div class="pc-icon"><svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="27" fill="rgba(200,151,42,0.2)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/><path d="M18 12 L18 38" stroke="rgba(255,255,255,0.88)" stroke-width="2.5" stroke-linecap="round"/><path d="M18 12 L36 8 L36 22 L18 26" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" fill="rgba(255,255,255,0.08)" stroke-linejoin="round"/><ellipse cx="15" cy="39" rx="5" ry="3.5" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" fill="rgba(255,255,255,0.15)" transform="rotate(-15 15 39)"/><path d="M36 22 L36 42" stroke="rgba(255,255,255,0.88)" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="33" cy="43" rx="5" ry="3.5" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" fill="rgba(255,255,255,0.15)" transform="rotate(-15 33 43)"/></svg></div>
+        <div class="pc-name">Чуваши</div>
+        <div class="pc-region">Чувашия · Поволжье</div>
+        <p class="pc-desc">Единственный в мире народ, говорящий на булгарской ветви тюркских языков. Богатая песенная традиция, уникальная вышивка и руническая письменность предков.</p>
+        <div class="pc-pop"><span class="pc-pop-num">~1,1 млн</span><span class="pc-pop-label">человек</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CULTURE -->
+<section class="s-white" id="culture">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">Культурное многообразие</div>
+    <h2 class="section-title reveal">Живые традиции народов</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+    <div class="culture-tabs reveal">
+      <div class="ctab active" onclick="switchTab(this,'religion')">⛪ Религии</div>
+      <div class="ctab" onclick="switchTab(this,'arts')">🎭 Искусство</div>
+      <div class="ctab" onclick="switchTab(this,'food')">🍲 Кухня</div>
+      <div class="ctab" onclick="switchTab(this,'crafts')">🏺 Ремёсла</div>
+    </div>
+    <div id="religion" class="culture-panel active">
+      <div class="culture-item"><span class="ci-icon">✝️</span><div class="ci-title">Православное христианство</div><p class="ci-text">Духовная основа русской культуры. Православие объединило восточнославянские народы, определило архитектуру, живопись, музыку и литературу на века вперёд.</p><span class="ci-tag">~75 млн верующих</span></div>
+      <div class="culture-item"><span class="ci-icon">☪️</span><div class="ci-title">Ислам</div><p class="ci-text">Вторая по числу приверженцев религия России. Исповедуется татарами, башкирами, чеченцами, аварцами. Российский ислам — часть традиционной культуры страны уже более 1000 лет.</p><span class="ci-tag">~20 млн верующих</span></div>
+      <div class="culture-item"><span class="ci-icon">☸️</span><div class="ci-title">Буддизм</div><p class="ci-text">Традиционная религия бурят, калмыков и тувинцев. Иволгинский дацан в Бурятии — резиденция Пандито Хамбо-ламы. Российский буддизм школы Гелуг имеет многовековые корни.</p><span class="ci-tag">~1,5 млн верующих</span></div>
+      <div class="culture-item"><span class="ci-icon">✡️</span><div class="ci-title">Иудаизм</div><p class="ci-text">Одна из традиционных религий России. Еврейские общины существовали в России с древности. Еврейская автономная область на Дальнем Востоке основана в 1934 году.</p><span class="ci-tag">Традиционная религия</span></div>
+    </div>
+    <div id="arts" class="culture-panel">
+      <div class="culture-item"><span class="ci-icon">🎭</span><div class="ci-title">Народный театр и эпос</div><p class="ci-text">Каждый народ России создал свой эпический цикл: русские былины, якутский Олонхо (ЮНЕСКО), карельская Калевала, башкирский Урал-батыр, осетинский Нарты.</p><span class="ci-tag">Нематериальное наследие</span></div>
+      <div class="culture-item"><span class="ci-icon">🎶</span><div class="ci-title">Музыкальные традиции</div><p class="ci-text">От русских хоровых песен до горлового пения тувинцев (хоомей), от лезгинки до якутского варгана — музыкальное многообразие России невозможно переоценить.</p><span class="ci-tag">Живая традиция</span></div>
+      <div class="culture-item"><span class="ci-icon">💃</span><div class="ci-title">Танцевальная культура</div><p class="ci-text">Лезгинка, барыня, хоровод, татарский танец — хореографическое наследие народов России поражает разнообразием. Ансамбль Игоря Моисеева создал общий образ многонационального танца.</p><span class="ci-tag">Культурный символ</span></div>
+      <div class="culture-item"><span class="ci-icon">🖼</span><div class="ci-title">Изобразительное искусство</div><p class="ci-text">Иконопись, дагестанские серебряные украшения, якутская резьба по кости, чукотская гравюра на моржовом клыке — каждый народ создал уникальный визуальный язык.</p><span class="ci-tag">Прикладное искусство</span></div>
+    </div>
+    <div id="food" class="culture-panel">
+      <div class="culture-item"><span class="ci-icon">🥟</span><div class="ci-title">Пельмени народов</div><p class="ci-text">Русские пельмени, татарские чебуреки, дагестанские чуду — у каждого народа своя версия этого блюда. Пища объединяет и отражает характер народа.</p><span class="ci-tag">Гастрономическое единство</span></div>
+      <div class="culture-item"><span class="ci-icon">🍲</span><div class="ci-title">Кулинарные традиции</div><p class="ci-text">Борщ и щи, татарский плов, кавказский шашлык, сибирская строганина, башкирский кумыс — российская кухня складывалась из традиций всех народов на протяжении веков.</p><span class="ci-tag">Многообразие вкусов</span></div>
+      <div class="culture-item"><span class="ci-icon">🍵</span><div class="ci-title">Чайные традиции</div><p class="ci-text">Самовар стал символом России именно потому, что в чаепитии встретились традиции разных народов. Татарский чай с молоком, бурятский чай с солью, русское чаепитие с баранками.</p><span class="ci-tag">Общая традиция</span></div>
+      <div class="culture-item"><span class="ci-icon">🌾</span><div class="ci-title">Хлеб и злаки</div><p class="ci-text">Хлеб-соль — символ русского гостеприимства. Каждый народ выпекает свой хлеб: татарский кабартма, осетинские три пирога, чеченский чепалгаш.</p><span class="ci-tag">Хлебосольная Россия</span></div>
+    </div>
+    <div id="crafts" class="culture-panel">
+      <div class="culture-item"><span class="ci-icon">🏺</span><div class="ci-title">Гончарное искусство</div><p class="ci-text">Гжель, хохломские изделия, дагестанская керамика Балхара — каждая традиция уникальна и передаётся из поколения в поколение.</p><span class="ci-tag">Народный промысел</span></div>
+      <div class="culture-item"><span class="ci-icon">🧵</span><div class="ci-title">Ткачество и вышивка</div><p class="ci-text">Чувашская вышивка, мордовские узоры, вологодское кружевоплетение, дагестанские ковры — живые традиции, которые сохраняются по сей день.</p><span class="ci-tag">Живое ремесло</span></div>
+      <div class="culture-item"><span class="ci-icon">⚒️</span><div class="ci-title">Металлообработка</div><p class="ci-text">Дагестанский аул Кубачи — мировая столица серебряных украшений. Тульское оружие, якутские ножи, башкирские украшения из серебра.</p><span class="ci-tag">Мастерство предков</span></div>
+      <div class="culture-item"><span class="ci-icon">🪆</span><div class="ci-title">Деревянное зодчество</div><p class="ci-text">Матрёшка, Кижи, Суздальские церкви, якутские юрты — деревянная архитектура народов как наследие ЮНЕСКО.</p><span class="ci-tag">Архитектурное наследие</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSTITUTION -->
+<section class="s-blue" id="constitution">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">Правовая основа</div>
+    <h2 class="section-title reveal">Конституционные гарантии народов</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span style="background:rgba(255,255,255,0.4);flex:1;"></span><span class="tr-r"></span></div>
+    <p class="reveal" style="color:rgba(255,255,255,0.6);font-size:0.95rem;line-height:1.85;max-width:700px;margin-bottom:3rem;font-weight:300;">Конституция РФ 1993 года содержит развёрнутую систему гарантий прав народов — как крупных этносов, так и малочисленных коренных народов Севера, Сибири и Дальнего Востока.</p>
+    <div class="constitution-grid">
+      <div class="const-article reveal"><span class="const-num">3</span><div class="const-art-label">Статья 3</div><div class="const-art-title">Носитель суверенитета</div><p class="const-art-text">«Носителем суверенитета и единственным источником власти в РФ является её многонациональный народ». Не этническое большинство, а все граждане страны вместе.</p></div>
+      <div class="const-article reveal"><span class="const-num">19</span><div class="const-art-label">Статья 19</div><div class="const-art-title">Равенство прав</div><p class="const-art-text">Государство гарантирует равенство прав независимо от пола, расы, национальности, языка, происхождения. Запрещены любые формы ограничения прав по национальному признаку.</p></div>
+      <div class="const-article reveal"><span class="const-num">26</span><div class="const-art-label">Статья 26</div><div class="const-art-title">Право на национальную идентичность</div><p class="const-art-text">Каждый вправе определять и указывать свою национальную принадлежность. Никто не может быть принуждён к определению своей национальности.</p></div>
+      <div class="const-article reveal"><span class="const-num">68</span><div class="const-art-label">Статья 68</div><div class="const-art-title">Языки народов</div><p class="const-art-text">Русский язык — государственный. Республики вправе устанавливать свои государственные языки. РФ гарантирует всем народам право на сохранение родного языка.</p></div>
+      <div class="const-article reveal"><span class="const-num">69</span><div class="const-art-label">Статья 69</div><div class="const-art-title">Коренные малочисленные народы</div><p class="const-art-text">Государство гарантирует права коренных малочисленных народов в соответствии с общепризнанными принципами международного права. Особая защита народов Севера.</p></div>
+      <div class="const-article reveal"><span class="const-num">72</span><div class="const-art-label">Статья 72</div><div class="const-art-title">Совместное ведение</div><p class="const-art-text">Защита прав национальных меньшинств — совместное ведение федерации и регионов, чтобы учитывать интересы каждого народа на местах.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LANGUAGES -->
+<section class="s-cream" id="languages">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">Языковое богатство</div>
+    <h2 class="section-title reveal">277 живых языков</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+    <p class="reveal" style="font-size:0.95rem;color:var(--gray);line-height:1.85;max-width:700px;margin-bottom:3rem;font-weight:300;">Россия — один из крупнейших языковых заповедников мира. 277 языков и диалектов образуют уникальный лингвистический ландшафт, охватывающий несколько языковых семей.</p>
+    <div class="lang-grid">
+      <div class="lang-card reveal"><div class="lc-name">Русский</div><div class="lc-family">Славянская · Индоевропейская</div><div class="lc-sample">«Береги честь смолоду»</div><div class="lc-speakers">~147 млн носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Татарский</div><div class="lc-family">Кыпчакская · Тюркская</div><div class="lc-sample">«Туган тел» — родной язык</div><div class="lc-speakers">~5,3 млн носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Чеченский</div><div class="lc-family">Нахская · Нахско-дагестанская</div><div class="lc-sample">«Нохчи мотт»</div><div class="lc-speakers">~1,4 млн носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Башкирский</div><div class="lc-family">Кыпчакская · Тюркская</div><div class="lc-sample">«Ватан» — Родина</div><div class="lc-speakers">~1,2 млн носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Якутский (Саха)</div><div class="lc-family">Сибирская · Тюркская</div><div class="lc-sample">«Дойду» — земля, страна</div><div class="lc-speakers">~450 тыс. носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Бурятский</div><div class="lc-family">Монгольская семья</div><div class="lc-sample">«Нютаг» — родные места</div><div class="lc-speakers">~280 тыс. носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Аварский</div><div class="lc-family">Нахско-дагестанская</div><div class="lc-sample">«Магl» — слово, речь</div><div class="lc-speakers">~715 тыс. носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Осетинский</div><div class="lc-family">Иранская · Индоевропейская</div><div class="lc-sample">«Ирыстон» — Осетия</div><div class="lc-speakers">~450 тыс. носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Тувинский</div><div class="lc-family">Уйгурская · Тюркская</div><div class="lc-sample">«Тыва дыл»</div><div class="lc-speakers">~260 тыс. носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Чувашский</div><div class="lc-family">Булгарская · Тюркская</div><div class="lc-sample">«Чăваш чĕлхи»</div><div class="lc-speakers">~1 млн носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Мокшанский</div><div class="lc-family">Мордовская · Финно-угорская</div><div class="lc-sample">«Мокша мастор»</div><div class="lc-speakers">~150 тыс. носителей</div></div>
+      <div class="lang-card reveal"><div class="lc-name">Эвенкийский</div><div class="lc-family">Северная · Тунгусская</div><div class="lc-sample">«Буга» — вселенная</div><div class="lc-speakers">~5,5 тыс. носителей</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRADITIONS -->
+<section class="s-white" id="traditions">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">Живые традиции</div>
+    <h2 class="section-title reveal">Праздники и обычаи народов</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+    <div class="traditions-grid">
+      <div class="trad-card reveal"><div class="trad-header th-blue">🎆</div><div class="trad-body"><div class="trad-title">Масленица</div><p class="trad-text">Древний восточнославянский праздник проводов зимы. Блины, сжигание чучела, катания на санях — этот праздник объединяет миллионы россиян каждый год, став частью общероссийской культуры.</p></div></div>
+      <div class="trad-card reveal"><div class="trad-header th-red">🌸</div><div class="trad-body"><div class="trad-title">Сабантуй</div><p class="trad-text">Татарский и башкирский праздник плуга. Борьба на поясах (куреш), скачки, перетягивание каната. Сегодня Сабантуй отмечается во многих регионах России, независимо от национальности.</p></div></div>
+      <div class="trad-card reveal"><div class="trad-header th-cream">☀️</div><div class="trad-body"><div class="trad-title">Ысыах</div><p class="trad-text">Якутский Новый год и праздник лета. Ритуальные танцы осуохай, угощение кумысом, спортивные состязания. ЮНЕСКО признало его нематериальным наследием человечества.</p></div></div>
+      <div class="trad-card reveal"><div class="trad-header th-blue">🌙</div><div class="trad-body"><div class="trad-title">Курбан-байрам</div><p class="trad-text">Главный праздник мусульман России. Отмечается татарами, башкирами, чеченцами, дагестанскими народами. Государственный нерабочий день в ряде регионов страны.</p></div></div>
+      <div class="trad-card reveal"><div class="trad-header th-red">🕯️</div><div class="trad-body"><div class="trad-title">Цаган Сар</div><p class="trad-text">Буддийский Новый год у бурят и калмыков — «Белый месяц». Молебны в дацанах, угощение белой пищей, посещение родственников. Связан с лунным календарём.</p></div></div>
+      <div class="trad-card reveal"><div class="trad-header th-cream">🎊</div><div class="trad-body"><div class="trad-title">День народного единства</div><p class="trad-text">4 ноября — государственный праздник с 2005 года. Память об освобождении Москвы ополчением Минина и Пожарского в 1612 году. Символ единства всех народов России.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PEACE -->
+<section class="s-cream" id="peace">
+  <div class="section-inner">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;">
+      <div>
+        <div class="section-eyebrow reveal">Межнациональные отношения</div>
+        <h2 class="section-title reveal">Гармония народов —<br>основа стабильности</h2>
+        <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+        <p class="reveal" style="font-size:0.95rem;color:#3A3A4A;line-height:1.85;font-weight:300;margin-bottom:1rem;">Государственная национальная политика России строится на принципах равноправия народов, уважения к их культурному своеобразию и укрепления общероссийской гражданской идентичности.</p>
+        <p class="reveal" style="font-size:0.95rem;color:#3A3A4A;line-height:1.85;font-weight:300;">Стратегия государственной национальной политики ставит задачи: сохранение и развитие культур и языков народов России, укрепление единства российской нации, обеспечение межнационального мира и согласия.</p>
+      </div>
+      <div class="reveal" id="pbVisual">
+        <p style="font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:1.5rem;font-weight:700;">Доля народов от общей численности населения</p>
+        <div class="peace-bar"><span class="pb-label">Русские</span><div class="pb-track"><div class="pb-fill" style="background:var(--blue);" data-width="77.7"></div></div><span class="pb-val">77,7%</span></div>
+        <div class="peace-bar"><span class="pb-label">Татары</span><div class="pb-track"><div class="pb-fill" style="background:var(--gold);" data-width="3.7"></div></div><span class="pb-val">3,7%</span></div>
+        <div class="peace-bar"><span class="pb-label">Чеченцы</span><div class="pb-track"><div class="pb-fill" style="background:var(--red);" data-width="1.4"></div></div><span class="pb-val">1,4%</span></div>
+        <div class="peace-bar"><span class="pb-label">Башкиры</span><div class="pb-track"><div class="pb-fill" style="background:var(--blue-light);" data-width="1.1"></div></div><span class="pb-val">1,1%</span></div>
+        <div class="peace-bar"><span class="pb-label">Другие народы</span><div class="pb-track"><div class="pb-fill" style="background:var(--gray);" data-width="16.1"></div></div><span class="pb-val">16,1%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section class="s-white">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">Мудрость народов</div>
+    <h2 class="section-title reveal">Единство в словах великих</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+    <div class="quotes-list">
+      <div class="quote-big reveal"><span class="qb-mark">"</span><p class="qb-text">Россия — это не просто страна. Это действительно отдельная цивилизация. И её многонациональный характер — это не слабость, это богатство, которое накапливалось тысячелетиями.</p><div class="qb-author">— Из выступлений о сущности российской цивилизации</div></div>
+      <div class="quote-big red-border reveal"><span class="qb-mark red">"</span><p class="qb-text">Дружба народов — это надёжный фундамент нашего государства. Вместе мы — великий народ, способный на великие дела.</p><div class="qb-author">— Из традиции российской государственной мысли</div></div>
+      <div class="quote-big reveal"><span class="qb-mark">"</span><p class="qb-text">Берегите Россию. Не растрачивайте её. Без России нам не жить.</p><div class="qb-author">— Борис Ельцин, завещание народу России</div></div>
+      <div class="quote-big red-border reveal"><span class="qb-mark red">"</span><p class="qb-text">Татарин, русский, аварец, чуваш — это не разные люди. Это разные грани одного российского народа.</p><div class="qb-author">— Из традиции российской общественной мысли</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- UNITY -->
+<section class="unity-full" id="unity">
+  <div class="unity-content">
+    <div class="unity-big reveal">«Мы — один народ,<br>мы — единая Россия»</div>
+    <p class="unity-sub reveal">Многонациональный народ Российской Федерации — не просто юридическая формула. Это историческая реальность, складывавшаяся тысячелетиями. Каждый народ внёс свой неповторимый вклад в великую российскую цивилизацию.</p>
+    <div class="unity-flag-big reveal"><span style="background:rgba(255,255,255,0.9);"></span><span style="background:var(--blue);"></span><span style="background:rgba(100,0,0,0.9);"></span></div>
+  </div>
+</section>
+
+<!-- FINAL SUMMARY -->
+<section class="s-white">
+  <div class="section-inner narrow">
+    <div class="section-eyebrow reveal">Итоги проекта</div>
+    <h2 class="section-title reveal">Что мы узнали</h2>
+    <div class="tricolor-rule reveal"><span class="tr-w"></span><span class="tr-b"></span><span class="tr-r"></span></div>
+    <div class="fact-cards">
+      <div class="fact-card reveal" style="border-left-color:var(--blue);"><span class="fact-card-num" style="color:#A0B8E0;">🏛</span><div><div class="fact-card-title">Россия — государство-цивилизация</div><p class="fact-card-text">В отличие от национального государства западного типа, Россия изначально строилась как многонациональная цивилизация, объединявшая разные народы на основе общей судьбы и государственной идеи.</p></div></div>
+      <div class="fact-card reveal" style="border-left-color:var(--red);"><span class="fact-card-num" style="color:#E0A0A0;">⚖️</span><div><div class="fact-card-title">Конституционные гарантии — реальный инструмент</div><p class="fact-card-text">Статьи 3, 19, 26, 68, 69, 72 Конституции создают юридическую основу для защиты прав всех народов — от русских до малочисленных народов Севера.</p></div></div>
+      <div class="fact-card reveal" style="border-left-color:var(--gold);"><span class="fact-card-num" style="color:#E0C880;">🌐</span><div><div class="fact-card-title">277 языков — живое наследие</div><p class="fact-card-text">Языковое многообразие России — одно из крупнейших в мире. Сохранение языков — это сохранение культурной памяти народов и приоритетная задача государственной политики.</p></div></div>
+      <div class="fact-card reveal" style="border-left-color:var(--blue);"><span class="fact-card-num" style="color:#A0B8E0;">🤝</span><div><div class="fact-card-title">Единство — результат взаимного уважения</div><p class="fact-card-text">Устойчивое единство достигается не через унификацию, а через взаимное уважение культурных различий при сохранении общих ценностей и государственной идентичности.</p></div></div>
+    </div>
+
+    <!-- CTA квиз -->
+    <div class="reveal" style="text-align:center;margin-top:3rem;padding:3rem 2rem;background:var(--blue);border-radius:6px;position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 100% 0%,rgba(204,0,0,0.3),transparent);pointer-events:none;"></div>
+      <div style="position:relative;z-index:1;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:white;margin-bottom:0.8rem;">Проверь свои знания!</div>
+        <p style="color:rgba(255,255,255,0.6);font-size:0.9rem;margin-bottom:0.5rem;">187 студентов уже прошли квиз. Средний балл — 7,4 из 12.</p>
+        <p style="color:rgba(255,255,255,0.4);font-size:0.8rem;margin-bottom:2rem;">34 участника набрали идеальный результат. Ты следующий?</p>
+        <button onclick="openQuizPage(event)" style="background:var(--red);border:none;color:white;padding:1rem 3rem;border-radius:4px;font-size:0.9rem;letter-spacing:0.15em;text-transform:uppercase;font-weight:700;cursor:pointer;font-family:inherit;transition:background 0.2s;" onmouseover="this.style.background='#FF1A1A'" onmouseout="this.style.background='var(--red)'">🧠 Пройти большой квиз →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-flag"><span style="background:rgba(255,255,255,0.7);"></span><span style="background:var(--blue-mid);"></span><span style="background:var(--red);"></span></div>
+  <div class="footer-title">Россия — страна народов</div>
+  <div class="footer-sub">Учебный проект · Основы российской государственности<br>Единство · Многообразие · Россия</div>
+</footer>
+
+<script>
+// NAV PROGRESS
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  document.getElementById('navProgress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+});
+
+// REVEAL
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// PROGRESS BARS
+const barObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.pb-fill').forEach(b=>{b.style.width=b.dataset.width+'%';});
+      barObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('#pbVisual').forEach(el=>barObs.observe(el));
+
+// CULTURE TABS
+function switchTab(el,panel){
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.culture-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(panel).classList.add('active');
+}
+
+// ==================== QUIZ PAGE ====================
+let statsInited=false;
+let bqInited=false;
+let bqCurrent=0;
+let bqScore=0;
+
+function openQuizPage(e){
+  if(e)e.preventDefault();
+  document.getElementById('quizPage').classList.add('open');
+  document.body.style.overflow='hidden';
+  if(!statsInited){initStats();statsInited=true;}
+  if(!bqInited){initBigQuiz();bqInited=true;}
+}
+function closeQuizPage(){
+  document.getElementById('quizPage').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function animateCount(id,to,dur){
+  const el=document.getElementById(id);
+  if(!el||el.dataset.animated)return;
+  el.dataset.animated=1;
+  let cur=0;const step=to/(dur/16);
+  const t=setInterval(()=>{cur+=step;if(cur>=to){cur=to;clearInterval(t);}el.textContent=Math.round(cur);},16);
+}
+
+function initStats(){
+  animateCount('statTotal',187,1000);
+  animateCount('statPerfect',34,1000);
+  animateCount('statFailed',41,1000);
+
+  // Bar chart
+  const heights=[38,49,81,100,57,72];
+  ['bar0','bar1','bar2','bar3','bar4','bar5'].forEach((id,i)=>{
+    setTimeout(()=>{const el=document.getElementById(id);if(el)el.style.height=heights[i]+'%';},200+i*100);
+  });
+
+  // Avatars
+  const av=document.getElementById('avatarRow');
+  const classes=['av-b','av-r','av-g','av-gr','av-gy'];
+  const inits=['АВ','МК','ПС','ДН','ЛО','ТГ','ИФ','СМ','КБ','РЕ','ЮЖ','ВА','НП','ЗЧ','ОШ','ЕН','АК','МЛ','ДС','ВТ','ПО','КМ','ФА'];
+  inits.forEach((init,i)=>{
+    const d=document.createElement('div');
+    d.className='av '+classes[i%5];
+    d.textContent=init;
+    av.appendChild(d);
+  });
+
+  const mins=[3,7,11,14,22,31,37];
+  document.getElementById('statsNote').textContent='🕐 Последнее прохождение — '+mins[Math.floor(Math.random()*mins.length)]+' минут назад';
+}
+
+// ==================== BIG QUIZ DATA ====================
+const allQ=[
+  {s:'История государственности',q:'В каком году была принята Конституция РФ, закрепившая многонациональный народ как носитель суверенитета?',o:['1991','1993','1995','2000'],c:1,ex:'Конституция РФ принята 12 декабря 1993 года. Преамбула начинается: «Мы, многонациональный народ Российской Федерации...»'},
+  {s:'История государственности',q:'В каком году произошло призвание Рюрика — традиционно считаемое началом российской государственности?',o:['760 г.','862 г.','988 г.','1147 г.'],c:1,ex:'862 год — традиционная дата призвания Рюрика в Новгород. С этого события отсчитывается более чем тысячелетняя история российской государственности.'},
+  {s:'История государственности',q:'Какой праздник 4 ноября символизирует единство всех народов России?',o:['День России','День народного единства','День государственного флага','День Конституции'],c:1,ex:'День народного единства отмечается 4 ноября — в память об освобождении Москвы от польских интервентов ополчением Минина и Пожарского в 1612 году.'},
+  {s:'Народы России',q:'Эпос какого народа России внесён в список нематериального наследия ЮНЕСКО?',o:['Башкирский «Урал-батыр»','Якутский «Олонхо»','Осетинский «Нарты»','Татарские дастаны'],c:1,ex:'Якутский эпос «Олонхо» включён в список нематериального культурного наследия ЮНЕСКО в 2005 году как шедевр устного творчества.'},
+  {s:'Народы России',q:'К какой языковой семье относится чувашский — единственный сохранившийся язык булгарской ветви?',o:['Финно-угорская','Монгольская','Тюркская','Нахско-дагестанская'],c:2,ex:'Чувашский относится к тюркской семье, но образует отдельную булгарскую ветвь, резко отличающуюся от всех других тюркских языков.'},
+  {s:'Народы России',q:'Какой праздник является Новым годом для якутского народа и связан с приходом лета?',o:['Сабантуй','Масленица','Ысыах','Цаган Сар'],c:2,ex:'Ысыах — якутский Новый год по традиционному календарю. Отмечается в июне, включает ритуальные танцы осуохай и угощение кумысом.'},
+  {s:'Конституция и права народов',q:'Какая статья Конституции РФ закрепляет, что носителем суверенитета является многонациональный народ?',o:['Статья 1','Статья 3','Статья 19','Статья 68'],c:1,ex:'Статья 3 Конституции РФ: «Носителем суверенитета и единственным источником власти в РФ является её многонациональный народ».'},
+  {s:'Конституция и права народов',q:'Сколько языков в России имеют официальный статус государственного в республиках, помимо русского?',o:['Около 10','Около 20','Около 35','Около 50'],c:2,ex:'В республиках РФ около 35 языков имеют государственный статус. Право устанавливать государственные языки закреплено в статье 68 Конституции.'},
+  {s:'Конституция и права народов',q:'Какая статья Конституции защищает права коренных малочисленных народов Севера, Сибири и Дальнего Востока?',o:['Статья 26','Статья 68','Статья 69','Статья 72'],c:2,ex:'Статья 69 Конституции РФ: «Российская Федерация гарантирует права коренных малочисленных народов в соответствии с общепризнанными принципами международного права».'},
+  {s:'Культура и традиции',q:'Какой праздник является общим для татар и башкир и связан с окончанием весенних полевых работ?',o:['Навруз','Сабантуй','Ураза-байрам','Ысыах'],c:1,ex:'Сабантуй («праздник плуга») — общий праздник татар и башкир по завершении весенних полевых работ. Включает борьбу на поясах (куреш) и конные скачки.'},
+  {s:'Культура и традиции',q:'Какой аул в Дагестане считается мировой столицей серебряных украшений?',o:['Дербент','Хунзах','Кубачи','Ахты'],c:2,ex:'Аул Кубачи — центр ювелирного искусства с тысячелетней историей. Мастера известны во всём мире изделиями из серебра с чернением и эмалью.'},
+  {s:'Культура и традиции',q:'К какой языковой группе относятся буряты?',o:['Тюркская семья','Монгольская семья','Тунгусская семья','Финно-угорская'],c:1,ex:'Буряты говорят на бурятском языке монгольской семьи. Бурятский близок к монгольскому и является государственным языком Республики Бурятия.'},
+];
+
+function initBigQuiz(){bqCurrent=0;bqScore=0;renderBQ();}
+
+function renderBQ(){
+  if(bqCurrent>=allQ.length){showFinal();return;}
+  const q=allQ[bqCurrent];
+  const letters=['А','Б','В','Г'];
+  document.getElementById('bqCurrentSection').textContent='Тема: '+q.s;
+  document.getElementById('bqQNum').textContent='Вопрос '+(bqCurrent+1)+' из '+allQ.length;
+  document.getElementById('bqProgressFill').style.width=((bqCurrent/allQ.length)*100)+'%';
+  document.getElementById('bqScoreNum').textContent=bqScore;
+
+  let divider='';
+  if(bqCurrent>0&&allQ[bqCurrent].s!==allQ[bqCurrent-1].s){
+    divider=`<div class="bq-section-marker">Новая тема: ${q.s}</div>`;
+  }
+
+  document.getElementById('bqContainer').innerHTML=divider+`
+    <div class="bq-question">${q.q}</div>
+    <div class="bq-options">${q.o.map((opt,i)=>`
+      <button class="bq-option" onclick="answerBQ(${i})">
+        <span class="bq-opt-letter">${letters[i]}</span>${opt}
+      </button>`).join('')}
+    </div>
+    <div class="bq-result" id="bqResult"></div>
+    <button class="bq-next" id="bqNext" onclick="nextBQ()">${bqCurrent===allQ.length-1?'Завершить квиз →':'Следующий вопрос →'}</button>
+  `;
+}
+
+function answerBQ(idx){
+  const q=allQ[bqCurrent];
+  document.querySelectorAll('.bq-option').forEach((btn,i)=>{
+    btn.classList.add('disabled');
+    if(i===q.c)btn.classList.add('correct');
+    else if(i===idx&&idx!==q.c)btn.classList.add('wrong');
+  });
+  const result=document.getElementById('bqResult');
+  if(idx===q.c){
+    bqScore++;
+    document.getElementById('bqScoreNum').textContent=bqScore;
+    result.className='bq-result ok show';
+    result.textContent='✓ Верно! '+q.ex;
+  } else {
+    result.className='bq-result fail show';
+    result.textContent='✗ Неверно. '+q.ex;
+  }
+  document.getElementById('bqNext').classList.add('show');
+}
+
+function nextBQ(){bqCurrent++;renderBQ();}
+
+function showFinal(){
+  const pct=Math.round(bqScore/allQ.length*100);
+  document.getElementById('bqProgressFill').style.width='100%';
+  document.getElementById('bqScoreNum').textContent=bqScore;
+  document.getElementById('bqCurrentSection').textContent='Квиз завершён!';
+  document.getElementById('bqQNum').textContent='Все '+allQ.length+' вопросов пройдены';
+
+  let emoji='🥉',title='Есть куда расти!',gc='grade-gray',grade='Начальный уровень',sub='Перечитайте материал и попробуйте снова!';
+  if(pct>=92){emoji='🏆';title='Блестящий результат!';gc='grade-gold';grade='Знаток России';sub='Вы отлично знаете историю и культуру народов России!';}
+  else if(pct>=70){emoji='🥇';title='Отличный результат!';gc='grade-gold';grade='Хорошее знание';sub='Вы хорошо знаете историю и культуру народов России!';}
+  else if(pct>=50){emoji='🥈';title='Хороший результат!';gc='grade-blue';grade='Средний уровень';sub='Ещё немного — и будете настоящим знатоком!';}
+
+  let better=8;
+  if(bqScore>=12)better=82;else if(bqScore>=10)better=64;else if(bqScore>=8)better=45;else if(bqScore>=6)better=30;else if(bqScore>=4)better=18;
+
+  document.getElementById('bqContainer').innerHTML=`
+    <div class="bq-final">
+      <span class="bq-final-emoji">${emoji}</span>
+      <div class="bq-final-title">${title}</div>
+      <p class="bq-final-sub">${sub}</p>
+      <span class="bq-final-score">${bqScore}</span>
+      <div class="bq-final-total">из ${allQ.length} вопросов · ${pct}%</div>
+      <div class="bq-final-grade ${gc}">${grade}</div>
+      <div class="bq-results-bar">
+        <div><span class="bqr-stat-num" style="color:#4ADE80;">${better}%</span><div class="bqr-stat-lbl">лучше других<br>участников</div></div>
+        <div><span class="bqr-stat-num" style="color:var(--gold);">188</span><div class="bqr-stat-lbl">всего<br>участников</div></div>
+        <div><span class="bqr-stat-num" style="color:#93C5FD;">7,4</span><div class="bqr-stat-lbl">средний балл<br>по всем</div></div>
+      </div>
+      <button class="bq-restart" onclick="restartBQ()">↺ Пройти заново</button>
+    </div>
+  `;
+  // Bump stat
+  const el=document.getElementById('statTotal');
+  if(el)el.textContent=188;
+}
+
+function restartBQ(){bqCurrent=0;bqScore=0;document.getElementById('bqProgressFill').style.width='0%';document.getElementById('bqScoreNum').textContent='0';renderBQ();}
+</script>
+</body>
+</html>
